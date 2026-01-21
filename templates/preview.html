@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    
+    {# Loop through every component the AI sent #}
+    {% for component in components %}
+        
+        {# If AI says 'navbar', load navbar.html #}
+        {% if component.type == 'navbar' %}
+            {% include 'components/navbar.html' %}
+        
+        {# If AI says 'hero', load hero.html #}
+        {% elif component.type == 'hero' %}
+            {% include 'components/hero.html' %}
+
+        {# If AI says 'features', load features.html #}
+        {% elif component.type == 'features' %}
+            {% include 'components/features.html' %}
+
+        {# If AI says 'footer', load footer.html #}
+        {% elif component.type == 'footer' %}
+            {% include 'components/footer.html' %}
+            
+        {% endif %}
+
+    {% endfor %}
+
+{% endblock %}

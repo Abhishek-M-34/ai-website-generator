@@ -1,0 +1,9 @@
+# Ignore the virtual environment (it's huge and system-specific)
+venv/
+__pycache__/
+
+# Ignore environment variables (Protect your API Key!)
+.env
+
+# Ignore system files
+.DS_Store

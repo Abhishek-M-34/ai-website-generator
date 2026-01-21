@@ -1,0 +1,10 @@
+<section class="features">
+    <div class="features-grid">
+        {% for feature in component.feature_list %}
+        <div class="feature-card">
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.description }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
