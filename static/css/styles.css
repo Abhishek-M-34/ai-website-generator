@@ -1,66 +1,91 @@
 /* =========================================
-   1. GLOBAL VARIABLES & RESET
+   1. SETUP & VARIABLES
    ========================================= */
-:root {
-    /* Light Mode (Default) */
-    --bg-color: #ffffff;
-    --text-main: #111111;
-    --text-sub: #666666;
-    --primary: #000000;       /* Black accent for buttons */
-    --primary-text: #ffffff;  /* White text on buttons */
-    --border: #e5e5e5;
-    --surface: #fafafa;       /* Slightly off-white for cards/sections */
-}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
-/* Dark Mode Overrides */
-body.dark {
-    --bg-color: #0a0a0a;
-    --text-main: #ffffff;
-    --text-sub: #a1a1a1;
-    --primary: #ffffff;
-    --primary-text: #000000;
-    --border: #333333;
-    --surface: #111111;
+:root {
+    /* --- DASHBOARD VARIABLES (Premium Dark) --- */
+    --bg-deep: #0f172a;       /* Deep Midnight Blue */
+    --panel-glass: rgba(30, 41, 59, 0.7); 
+    --accent-primary: #3b82f6; /* Bright Blue */
+    --accent-glow: #60a5fa;    
+    --text-main: #f8fafc;     /* White/Grey for Dashboard */
+    --text-muted: #94a3b8;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+
+    /* --- GENERATED SITE VARIABLES (Defaults) --- */
+    /* These toggle based on .light / .dark classes on body */
+    --site-bg: #ffffff;
+    --site-text: #111111;
+    --site-surface: #fafafa;
+    --site-border: #e5e5e5;
+    --site-primary: #000000;
+    --site-primary-text: #ffffff;
 }
 
 * { box-sizing: border-box; }
 
+/* Default Body (The Dashboard) */
 body {
     margin: 0;
     padding: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--bg-color);
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-deep);
     color: var(--text-main);
-    line-height: 1.6;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    height: 100vh;
+    overflow: hidden; /* Dashboard shouldn't scroll, panels should */
 }
 
-h1, h2, h3 { margin-top: 0; letter-spacing: -0.02em; }
-a { text-decoration: none; color: inherit; transition: opacity 0.2s; }
-a:hover { opacity: 0.7; }
 /* =========================================
-   5. SPLIT SCREEN DASHBOARD LAYOUT
+   2. GENERATED SITE THEMES (Overrides)
+   ========================================= */
+/* The iframe loads a body with class="light" or "dark" */
+
+body.light {
+    background-color: #ffffff;
+    color: #111111;
+    overflow: auto; /* Generated site SHOULD scroll */
+    --site-bg: #ffffff;
+    --site-surface: #fafafa;
+    --site-border: #e5e5e5;
+    --site-primary: #000000;
+    --site-primary-text: #ffffff;
+}
+
+body.dark {
+    background-color: #0a0a0a;
+    color: #ffffff;
+    overflow: auto;
+    --site-bg: #0a0a0a;
+    --site-surface: #111111;
+    --site-border: #333333;
+    --site-primary: #ffffff;
+    --site-primary-text: #000000;
+}
+
+/* =========================================
+   3. DASHBOARD LAYOUT (Split Screen)
    ========================================= */
 
-/* Main Container */
 .split-screen {
     display: flex;
-    height: 100vh; /* Full screen height */
-    width: 100vw;
-    overflow: hidden;
-    background: #1e1e1e; /* VS Code dark background */
+    height: 100%;
+    width: 100%;
+    background: radial-gradient(circle at top left, #1e293b, #0f172a);
 }
 
 /* --- LEFT PANEL (Inputs) --- */
 .left-panel {
-    width: 30%;
+    width: 400px;
     min-width: 350px;
-    background: #111;
-    border-right: 1px solid #333;
-    padding: 2rem;
+    background: var(--panel-glass);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid var(--border-subtle);
+    padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
-    color: white;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.3);
+    z-index: 10;
 }
 
 .left-panel .header {
@@ -70,30 +95,114 @@ a:hover { opacity: 0.7; }
     margin-bottom: 2rem;
 }
 
+.left-panel h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to right, #fff, #94a3b8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+}
+
+/* Status Pulse */
 .status {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-family: 'JetBrains Mono', monospace;
-    color: #666;
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.status::before {
+    content: ''; display: block; width: 8px; height: 8px;
+    background-color: currentColor; border-radius: 50%;
+    box-shadow: 0 0 10px currentColor; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.2); }
+    100% { opacity: 1; transform: scale(1); }
 }
 
+/* Prompt Input */
 .prompt-container textarea {
-    background: #222;
-    border: 1px solid #333;
-    color: #ddd;
-    height: 200px;
+    width: 100%;
+    height: 250px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 1.5rem;
+    color: #e2e8f0;
     font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    resize: none;
+    transition: all 0.3s ease;
 }
-.prompt-container textarea:focus { border-color: #60a5fa; }
+.prompt-container textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+    background: rgba(0, 0, 0, 0.5);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
+}
 
-.tips { margin-top: auto; color: #555; font-size: 0.85rem; }
-.tips h3 { color: #888; font-size: 0.9rem; margin-bottom: 0.5rem; }
-.tips p { margin: 5px 0; font-family: 'JetBrains Mono', monospace; cursor: pointer; }
-.tips p:hover { color: #aaa; }
+/* Generate Button */
+#gen-btn {
+    margin-top: 1.5rem;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent-primary), #2563eb);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+}
+#gen-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6);
+}
+#gen-btn:disabled {
+    background: #475569;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Tips */
+.tips {
+    margin-top: auto;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-subtle);
+}
+.tips h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    margin-bottom: 1rem;
+}
+.tip-chip {
+    display: block;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.tip-chip:hover { background: rgba(255, 255, 255, 0.1); color: white; }
 
 /* --- RIGHT PANEL (Preview) --- */
 .right-panel {
-    width: 70%;
-    background: #1e1e1e;
+    flex-grow: 1;
+    background: #0f172a;
     display: flex;
     flex-direction: column;
     position: relative;
@@ -101,80 +210,70 @@ a:hover { opacity: 0.7; }
 
 /* Tabs */
 .tabs {
-    background: #252526;
-    border-bottom: 1px solid #333;
-    padding: 0 1rem;
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 1.5rem;
     display: flex;
-    gap: 1px;
+    gap: 2rem;
 }
-
 .tab-btn {
     background: transparent;
     border: none;
-    color: #999;
-    padding: 12px 20px;
-    cursor: pointer;
+    color: var(--text-muted);
+    padding: 16px 0;
     font-size: 0.9rem;
-    border-top: 2px solid transparent;
+    font-weight: 500;
+    cursor: pointer;
+    position: relative;
+    transition: color 0.2s;
 }
-.tab-btn:hover { color: white; background: #2d2d2d; }
-.tab-btn.active { 
-    color: white; 
-    border-top-color: #60a5fa; 
-    background: #1e1e1e;
+.tab-btn:hover { color: white; }
+.tab-btn.active { color: white; }
+.tab-btn.active::after {
+    content: ''; position: absolute; bottom: -1px; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent-primary);
+    box-shadow: 0 -2px 10px var(--accent-primary);
 }
 
-/* View Content (Iframe & Code) */
+/* View Content */
 .view-content {
     flex-grow: 1;
-    display: none; /* Hidden by default */
-    position: relative;
+    display: none;
+    background: #1e293b;
 }
 .view-content.active { display: block; }
 
-iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-    background: white; /* Website preview needs white bg */
-    display: none; /* Hidden until loaded */
-}
+iframe { width: 100%; height: 100%; border: none; background: white; }
 
-#placeholder-msg {
-    position: absolute;
-    top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    color: #555;
-    font-size: 1.2rem;
-}
-
-/* Code View Styling */
+/* Code Editor */
 #code-output {
-    width: 100%;
-    height: 100%;
-    background: #1e1e1e;
-    color: #a9b7c6; /* Syntax highlight color */
-    border: none;
-    padding: 20px;
+    width: 100%; height: 100%;
+    background: #1e293b; color: #e2e8f0;
+    border: none; padding: 2rem;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.9rem;
+    font-size: 0.9rem; line-height: 1.6;
     resize: none;
 }
-
 .copy-btn {
-    position: absolute;
-    top: 20px; right: 20px;
+    position: absolute; top: 20px; right: 30px;
     padding: 8px 16px;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
-    color: white;
-    cursor: pointer;
-    border-radius: 4px;
+    background: var(--accent-primary); color: white;
+    border: none; border-radius: 6px;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; opacity: 0.8;
 }
-.copy-btn:hover { background: rgba(255,255,255,0.2); }
+.copy-btn:hover { opacity: 1; }
+
+#placeholder-msg {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--text-muted); font-size: 1.1rem; opacity: 0.5;
+}
+
 
 /* =========================================
-   3. GENERATED SITE COMPONENTS
+   4. GENERATED SITE COMPONENTS
    ========================================= */
 
 /* Navbar */
@@ -183,9 +282,10 @@ iframe {
     justify-content: space-between;
     align-items: center;
     padding: 1.25rem 5%;
-    background: var(--bg-color);
-    border-bottom: 1px solid var(--border);
-    position: sticky; top: 0; z-index: 100;
+    background: var(--site-bg);
+    border-bottom: 1px solid var(--site-border);
+    color: var(--site-text);
+    transition: background 0.3s, color 0.3s;
 }
 .navbar .logo { font-weight: 700; font-size: 1.1rem; }
 .navbar ul { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; }
@@ -199,11 +299,11 @@ iframe {
     margin: 0 auto;
 }
 .hero h1 { font-size: 3.5rem; line-height: 1.1; margin-bottom: 1.5rem; font-weight: 800; }
-.hero p { font-size: 1.25rem; color: var(--text-sub); margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+.hero p { font-size: 1.25rem; opacity: 0.8; margin-bottom: 2.5rem; max-width: 600px; margin-left: auto; margin-right: auto; }
 .hero button {
     padding: 14px 32px;
-    background: var(--primary);
-    color: var(--primary-text);
+    background: var(--site-primary);
+    color: var(--site-primary-text);
     border: none;
     border-radius: 50px;
     font-size: 1rem;
@@ -214,7 +314,9 @@ iframe {
 /* Features Grid */
 .features {
     padding: 6rem 5%;
-    background: var(--surface);
+    background: var(--site-surface);
+    color: var(--site-text);
+    transition: background 0.3s;
 }
 .features-grid {
     display: grid;
@@ -224,67 +326,76 @@ iframe {
     margin: 0 auto;
 }
 .feature-card {
-    background: var(--bg-color);
+    background: var(--site-bg);
     padding: 2rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--site-border);
     border-radius: 12px;
     transition: transform 0.2s;
 }
 .feature-card:hover { transform: translateY(-5px); }
 .feature-card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
-.feature-card p { font-size: 0.95rem; color: var(--text-sub); margin: 0; }
+.feature-card p { font-size: 0.95rem; opacity: 0.7; margin: 0; }
 
 /* Footer */
 footer {
     padding: 4rem 2rem;
     text-align: center;
-    border-top: 1px solid var(--border);
-    color: var(--text-sub);
+    border-top: 1px solid var(--site-border);
+    background: var(--site-bg);
+    opacity: 0.8;
     font-size: 0.9rem;
 }
 
 /* =========================================
-   4. TOGGLE SLIDER (Sun/Moon)
+   5. TOGGLE SLIDER (Sun/Moon)
    ========================================= */
 .theme-switch {
-    position: relative;
-    display: inline-block;
-    width: 60px;
-    height: 30px;
+    position: relative; display: inline-block;
+    width: 60px; height: 30px;
 }
 .theme-switch input { opacity: 0; width: 0; height: 0; }
 
 .slider {
-    position: absolute;
-    cursor: pointer;
+    position: absolute; cursor: pointer;
     top: 0; left: 0; right: 0; bottom: 0;
     background-color: #e5e5e5;
     transition: .4s;
     border-radius: 34px;
     border: 1px solid #ccc;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 5px;
-    overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 5px; overflow: hidden;
 }
 
 .slider:before {
-    position: absolute;
-    content: "";
-    height: 22px;
-    width: 22px;
-    left: 4px;
-    bottom: 3px;
+    position: absolute; content: "";
+    height: 22px; width: 22px;
+    left: 4px; bottom: 3px;
     background-color: white;
     transition: .4s;
     border-radius: 50%;
     z-index: 2;
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
-
 .slider .icon { font-size: 14px; line-height: 30px; z-index: 1; }
 
-/* Checked State */
 input:checked + .slider { background-color: #333; border-color: #555; }
 input:checked + .slider:before { transform: translateX(28px); }
+
+/* --- FIX: FORCE DARK MODE COLORS IN CARDS --- */
+body.dark .feature-card {
+    background-color: #1e1e1e !important; /* Force dark background */
+    border-color: #333 !important;
+}
+
+body.dark .feature-card h3 {
+    color: #ffffff !important; /* Force white title */
+}
+
+body.dark .feature-card p {
+    color: #a0a0a0 !important; /* Force light grey text */
+}
+
+/* Fix for main headings in dark mode */
+body.dark h1, body.dark h2 {
+    color: #ffffff !important;
+}

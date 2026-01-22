@@ -2,128 +2,71 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Website Architect</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <title>AI Portfolio Builder</title>
+    <style>
+        body { font-family: sans-serif; background: #111; color: white; display: flex; height: 100vh; margin: 0; }
+        .controls { width: 350px; padding: 20px; border-right: 1px solid #333; display: flex; flex-direction: column; gap: 15px; }
+        iframe { flex-grow: 1; border: none; background: white; }
+        
+        input, textarea, button { width: 100%; padding: 10px; background: #222; border: 1px solid #444; color: white; border-radius: 5px; }
+        button { background: #2563eb; cursor: pointer; font-weight: bold; }
+        button:hover { background: #1d4ed8; }
+        label { font-size: 0.9rem; color: #ccc; }
+    </style>
 </head>
 <body>
 
-    <div class="split-screen">
+    <div class="controls">
+        <h2>AI Builder</h2>
         
-        <div class="panel left-panel">
-            <div class="header">
-                <h2>AI Architect</h2>
-                <div class="status" id="status-indicator">Ready</div>
-            </div>
-            
-            <div class="prompt-container">
-                <textarea id="user-prompt" placeholder="Describe your website... (e.g., 'A portfolio for a photographer with a dark theme')"></textarea>
-                <button onclick="generateSite()" id="gen-btn">
-                    ✨ Generate Website
-                </button>
-            </div>
+        <label>1. Describe Yourself:</label>
+        <textarea id="prompt" rows="6" placeholder="I am a Data Scientist named Alex..."></textarea>
+        
+        <label>2. Upload Logo (Optional):</label>
+        <input type="file" id="logo_file" accept="image/*">
 
-            <div class="tips">
-                <h3>Try these:</h3>
-                <p>"Portfolio for a Python Dev, dark mode"</p>
-                <p>"Landing page for a coffee shop, light mode"</p>
-            </div>
-        </div>
+        <label>3. Upload Hero BG (1280x720):</label>
+        <input type="file" id="hero_file" accept="image/*">
 
-        <div class="panel right-panel">
-            <div class="tabs">
-                <button class="tab-btn active" onclick="switchView('preview')">👁️ Live Preview</button>
-                <button class="tab-btn" onclick="switchView('code')">💻 View Code</button>
-            </div>
-
-            <div id="view-preview" class="view-content active">
-                <iframe id="site-frame" title="Generated Website"></iframe>
-                <div id="placeholder-msg">Your generated site will appear here.</div>
-            </div>
-
-            <div id="view-code" class="view-content">
-                <textarea id="code-output" readonly></textarea>
-                <button class="copy-btn" onclick="copyCode()">Copy Code</button>
-            </div>
-        </div>
-
+        <button onclick="generate()">🚀 Generate Website</button>
+        <div id="status" style="font-size: 0.9rem; color: #aaa;"></div>
     </div>
 
+    <iframe id="preview"></iframe>
+
     <script>
-        // --- LOGIC ---
-        
-        async function generateSite() {
-            const prompt = document.getElementById('user-prompt').value;
-            const btn = document.getElementById('gen-btn');
-            const status = document.getElementById('status-indicator');
-            const placeholder = document.getElementById('placeholder-msg');
+        async function generate() {
+            const btn = document.querySelector('button');
+            const status = document.getElementById('status');
+            btn.disabled = true; status.innerText = "Generating...";
 
-            if (!prompt) return alert("Please enter a prompt!");
+            const formData = new FormData();
+            formData.append('prompt', document.getElementById('prompt').value);
+            
+            const logo = document.getElementById('logo_file').files[0];
+            const hero = document.getElementById('hero_file').files[0];
 
-            // UI Loading State
-            btn.disabled = true;
-            btn.innerText = "Architecting...";
-            status.innerText = "Generating Structure...";
-            status.style.color = "#f59e0b"; // Orange
+            if(logo) formData.append('logo_file', logo);
+            if(hero) formData.append('hero_file', hero);
 
             try {
-                // Send Request to Flask
-                const response = await fetch('/generate', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ prompt: prompt })
-                });
-
-                const data = await response.json();
-
-                if (data.error) throw new Error(data.error);
-
-                // Success! Update UI
-                const html = data.html;
+                const res = await fetch('/generate', { method: 'POST', body: formData });
+                const data = await res.json();
                 
-                // 1. Update Preview (Inject HTML into Iframe)
-                const iframe = document.getElementById('site-frame');
-                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                iframeDoc.open();
-                iframeDoc.write(html);
-                iframeDoc.close();
-                iframe.style.display = 'block';
-                placeholder.style.display = 'none';
+                if(data.error) throw new Error(data.error);
 
-                // 2. Update Code View
-                document.getElementById('code-output').value = html;
-
-                status.innerText = "Success";
-                status.style.color = "#10b981"; // Green
-
-            } catch (err) {
-                alert("Error: " + err.message);
-                status.innerText = "Error";
-                status.style.color = "red";
+                const iframe = document.getElementById('preview');
+                iframe.contentDocument.open();
+                iframe.contentDocument.write(data.html);
+                iframe.contentDocument.close();
+                status.innerText = "Done!";
+            } catch(e) {
+                status.innerText = "Error: " + e.message;
             } finally {
                 btn.disabled = false;
-                btn.innerText = "✨ Generate Website";
             }
         }
-
-        // --- TABS LOGIC ---
-        function switchView(viewName) {
-            // Update Buttons
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            event.target.classList.add('active');
-
-            // Update Content
-            document.querySelectorAll('.view-content').forEach(c => c.classList.remove('active'));
-            document.getElementById('view-' + viewName).classList.add('active');
-        }
-
-        function copyCode() {
-            const code = document.getElementById('code-output');
-            code.select();
-            document.execCommand('copy');
-            alert("Code copied to clipboard!");
-        }
     </script>
+
 </body>
 </html>

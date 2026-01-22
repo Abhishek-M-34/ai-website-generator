@@ -7,38 +7,60 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body class="{{ theme }}">
-    {% block content %}{% endblock %}
+    
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
 
     <script>
-        // Get the checkbox element safely
-        const checkbox = document.getElementById('theme-checkbox');
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get all nav links
+            const navLinks = document.querySelectorAll('.navbar a');
+            const sections = document.querySelectorAll('section');
 
-        function toggleTheme() {
-            const body = document.body;
-            body.classList.toggle('dark');
-            
-            // Save preference to browser storage
-            if (body.classList.contains('dark')) {
-                localStorage.setItem('theme', 'dark');
-                if(checkbox) checkbox.checked = true;
-            } else {
-                localStorage.setItem('theme', 'light');
-                if(checkbox) checkbox.checked = false;
-            }
-        }
+            // Helper: Show one section, hide others
+            function showSection(targetId) {
+                // If target is "home" or empty, show the first section (usually Hero)
+                if (!targetId || targetId === 'home') {
+                    sections.forEach(sec => sec.style.display = 'none');
+                    if(sections[0]) sections[0].style.display = 'block';
+                    return;
+                }
 
-        // On Load: Check storage and update UI
-        window.onload = function() {
-            const savedTheme = localStorage.getItem('theme');
-            const body = document.body;
-            
-            // If saved theme is dark, apply class and check the box
-            if (savedTheme === 'dark') {
-                body.classList.add('dark');
-                if (document.getElementById('theme-checkbox')) {
-                    document.getElementById('theme-checkbox').checked = true;
+                // Hide all
+                sections.forEach(sec => sec.style.display = 'none');
+                
+                // Show matching ID
+                const active = document.getElementById(targetId);
+                if (active) {
+                    active.style.display = 'block';
+                } else {
+                    // Fallback: If no ID matches, maybe show all (or just Hero)
+                    if(sections[0]) sections[0].style.display = 'block';
                 }
             }
+
+            // Attach click events
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault(); // Stop page reload
+                    
+                    // Get the target (e.g., "#skills" -> "skills")
+                    const href = link.getAttribute('href');
+                    const targetId = href.replace('#', '').toLowerCase();
+                    
+                    showSection(targetId);
+                });
+            });
+
+            // Initialize: Show only the first section (Hero) by default
+            showSection('home');
+        });
+
+        // 2. THEME TOGGLE SCRIPT
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            // Save state if needed (optional implementation)
         }
     </script>
 </body>

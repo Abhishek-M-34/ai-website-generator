@@ -1,5 +1,10 @@
-<section class="hero">
+<section id="home" class="hero">
     <h1>{{ component.title }}</h1>
     <p>{{ component.subtitle }}</p>
+    {% if component.image_url %}
+    <div style="margin: 30px auto; max-width: 800px;">
+        <img src="{{ component.image_url }}" alt="Hero" style="width: 100%; border-radius: 12px;">
+    </div>
+    {% endif %}
     <button>{{ component.cta_text }}</button>
 </section>

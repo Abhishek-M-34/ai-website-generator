@@ -3,61 +3,86 @@ import json
 from groq import Groq
 from dotenv import load_dotenv
 
-# Load the key from .env
 load_dotenv()
+client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
-# Initialize the Groq client
-client = Groq(
-    api_key=os.environ.get("GROQ_API_KEY"),
-)
-
-def generate_site_structure(user_prompt):
-    """
-    Takes a user prompt (e.g., "portfolio for a photographer")
-    and returns a clean JSON object defining the site structure.
-    """
+def generate_site_structure(user_prompt, logo_url=None, hero_url=None):
     
-    # This system prompt tells the AI exactly how to behave.
-    # It forces the AI to pick from our specific components.
     system_instruction = """
-    You are an expert website architect.
-    You must output strictly valid JSON. No markdown, no conversational text.
+    You are a website architect. Build a portfolio website JSON structure based on the user's request.
     
-    Your goal is to build a website structure based on the user's request using ONLY these components:
-    1. "navbar" (keys: links)
-    2. "hero" (keys: title, subtitle, cta_text)
-    3. "features" (keys: feature_list with title, description)
-    4. "footer" (keys: copyright_text)
-
-    Return a JSON object with a "theme" (light/dark) and a "components" list.
+    CRITICAL RULES:
+    1. **Logo:** If the user provides a name, extract the First Name to use as a text logo (fallback).
+    2. **Experience Section:** ONLY include this if the user mentions job history or internships. If not, omit it.
+    3. **Structure:** The website MUST have these specific IDs for navigation to work: 'home', 'skills', 'experience' (optional), 'projects', 'about'.
+    
+    OUTPUT FORMAT (Strict JSON):
+    {
+      "theme": "light" or "dark",
+      "first_name": "Extracted Name",
+      "components": [
+        {
+          "type": "navbar", 
+          "links": ["Home", "Skills", "Experience", "Projects", "About"] (Remove Experience if not applicable)
+        },
+        {
+          "type": "hero", 
+          "id": "home", 
+          "title": "...", 
+          "subtitle": "..."
+        },
+        {
+          "type": "skills", 
+          "id": "skills", 
+          "title": "My Skills", 
+          "items": ["Python", "SQL", ...]
+        },
+        {
+          "type": "experience", 
+          "id": "experience", 
+          "title": "Experience", 
+          "items": [{"role": "...", "company": "...", "desc": "..."}]
+        } (OPTIONAL),
+        {
+          "type": "projects", 
+          "id": "projects", 
+          "title": "Projects", 
+          "items": [{"title": "...", "desc": "..."}]
+        },
+        {
+          "type": "about", 
+          "id": "about", 
+          "title": "About Me", 
+          "content": "..."
+        },
+        {
+          "type": "footer", 
+          "copyright": "© 2026 [Name]"
+        }
+      ]
+    }
     """
 
     try:
         chat_completion = client.chat.completions.create(
             messages=[
-                {
-                    "role": "system",
-                    "content": system_instruction,
-                },
-                {
-                    "role": "user",
-                    "content": user_prompt,
-                }
+                {"role": "system", "content": system_instruction},
+                {"role": "user", "content": user_prompt}
             ],
             model="llama-3.1-8b-instant",
-            response_format={"type": "json_object"}, # Crucial: Forces JSON output
+            response_format={"type": "json_object"},
         )
 
-        # Extract the content
-        return chat_completion.choices[0].message.content
+        data = json.loads(chat_completion.choices[0].message.content)
+
+        # Inject File URLs (If they exist)
+        for comp in data.get('components', []):
+            if comp['type'] == 'hero' and hero_url:
+                comp['background_image'] = hero_url
+            if comp['type'] == 'navbar' and logo_url:
+                comp['logo_image'] = logo_url # Explicit image URL
+        
+        return data
 
     except Exception as e:
-        return json.dumps({"error": str(e)})
-
-# --- Simple Test Block ---
-# This runs only if you run this file directly, to check if it works.
-if __name__ == "__main__":
-    print("Testing AI connection...")
-    test_response = generate_site_structure("Create a portfolio for a data scientist named Abhishek")
-    print("\nAI Response:\n")
-    print(test_response)
+        return {"error": str(e)}
