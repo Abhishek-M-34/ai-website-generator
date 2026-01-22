@@ -8,5 +8,38 @@
 </head>
 <body class="{{ theme }}">
     {% block content %}{% endblock %}
+
+    <script>
+        // Get the checkbox element safely
+        const checkbox = document.getElementById('theme-checkbox');
+
+        function toggleTheme() {
+            const body = document.body;
+            body.classList.toggle('dark');
+            
+            // Save preference to browser storage
+            if (body.classList.contains('dark')) {
+                localStorage.setItem('theme', 'dark');
+                if(checkbox) checkbox.checked = true;
+            } else {
+                localStorage.setItem('theme', 'light');
+                if(checkbox) checkbox.checked = false;
+            }
+        }
+
+        // On Load: Check storage and update UI
+        window.onload = function() {
+            const savedTheme = localStorage.getItem('theme');
+            const body = document.body;
+            
+            // If saved theme is dark, apply class and check the box
+            if (savedTheme === 'dark') {
+                body.classList.add('dark');
+                if (document.getElementById('theme-checkbox')) {
+                    document.getElementById('theme-checkbox').checked = true;
+                }
+            }
+        }
+    </script>
 </body>
 </html>

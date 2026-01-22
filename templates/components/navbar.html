@@ -1,8 +1,19 @@
 <nav class="navbar">
     <div class="logo">AI Builder</div>
-    <ul class="nav-links">
-        {% for link in component.links %}
-        <li><a href="{{ link.href }}">{{ link.text }}</a></li>
-        {% endfor %}
-    </ul>
+    
+    <div class="nav-right" style="display: flex; align-items: center; gap: 20px;">
+        <ul class="nav-links">
+            {% for link in component.links %}
+            <li><a href="{{ link.href }}">{{ link.text }}</a></li>
+            {% endfor %}
+        </ul>
+        
+        <label class="theme-switch">
+            <input type="checkbox" id="theme-checkbox" onclick="toggleTheme()">
+            <span class="slider round">
+                <span class="icon sun">☀️</span>
+                <span class="icon moon">🌙</span>
+            </span>
+        </label>
+    </div>
 </nav>

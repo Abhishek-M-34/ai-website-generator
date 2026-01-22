@@ -3,28 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Website Generator</title>
+    <title>AI Website Architect</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <style>
-        .container { max-width: 600px; margin: 100px auto; text-align: center; }
-        textarea { width: 100%; height: 100px; padding: 10px; margin: 20px 0; border-radius: 5px; border: 1px solid #ccc; }
-        button { background: #007bff; color: white; border: none; padding: 15px 30px; font-size: 1.2rem; cursor: pointer; border-radius: 5px; }
-        button:hover { background: #0056b3; }
-        .loader { display: none; margin-top: 20px; font-weight: bold; color: #555; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="container">
-        <h1>AI Website Builder</h1>
-        <p>Describe your dream website below:</p>
-        
-        <form action="/generate" method="POST" onsubmit="document.querySelector('.loader').style.display='block'">
-            <textarea name="prompt" placeholder="e.g. A portfolio for a landscape photographer named Vista..."></textarea>
-            <br>
-            <button type="submit">Generate Website</button>
-        </form>
 
-        <div class="loader">Thinking and Building... (This may take a few seconds)</div>
+    <div class="split-screen">
+        
+        <div class="panel left-panel">
+            <div class="header">
+                <h2>AI Architect</h2>
+                <div class="status" id="status-indicator">Ready</div>
+            </div>
+            
+            <div class="prompt-container">
+                <textarea id="user-prompt" placeholder="Describe your website... (e.g., 'A portfolio for a photographer with a dark theme')"></textarea>
+                <button onclick="generateSite()" id="gen-btn">
+                    ✨ Generate Website
+                </button>
+            </div>
+
+            <div class="tips">
+                <h3>Try these:</h3>
+                <p>"Portfolio for a Python Dev, dark mode"</p>
+                <p>"Landing page for a coffee shop, light mode"</p>
+            </div>
+        </div>
+
+        <div class="panel right-panel">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchView('preview')">👁️ Live Preview</button>
+                <button class="tab-btn" onclick="switchView('code')">💻 View Code</button>
+            </div>
+
+            <div id="view-preview" class="view-content active">
+                <iframe id="site-frame" title="Generated Website"></iframe>
+                <div id="placeholder-msg">Your generated site will appear here.</div>
+            </div>
+
+            <div id="view-code" class="view-content">
+                <textarea id="code-output" readonly></textarea>
+                <button class="copy-btn" onclick="copyCode()">Copy Code</button>
+            </div>
+        </div>
+
     </div>
+
+    <script>
+        // --- LOGIC ---
+        
+        async function generateSite() {
+            const prompt = document.getElementById('user-prompt').value;
+            const btn = document.getElementById('gen-btn');
+            const status = document.getElementById('status-indicator');
+            const placeholder = document.getElementById('placeholder-msg');
+
+            if (!prompt) return alert("Please enter a prompt!");
+
+            // UI Loading State
+            btn.disabled = true;
+            btn.innerText = "Architecting...";
+            status.innerText = "Generating Structure...";
+            status.style.color = "#f59e0b"; // Orange
+
+            try {
+                // Send Request to Flask
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ prompt: prompt })
+                });
+
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+
+                // Success! Update UI
+                const html = data.html;
+                
+                // 1. Update Preview (Inject HTML into Iframe)
+                const iframe = document.getElementById('site-frame');
+                const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                iframeDoc.open();
+                iframeDoc.write(html);
+                iframeDoc.close();
+                iframe.style.display = 'block';
+                placeholder.style.display = 'none';
+
+                // 2. Update Code View
+                document.getElementById('code-output').value = html;
+
+                status.innerText = "Success";
+                status.style.color = "#10b981"; // Green
+
+            } catch (err) {
+                alert("Error: " + err.message);
+                status.innerText = "Error";
+                status.style.color = "red";
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "✨ Generate Website";
+            }
+        }
+
+        // --- TABS LOGIC ---
+        function switchView(viewName) {
+            // Update Buttons
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update Content
+            document.querySelectorAll('.view-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+        }
+
+        function copyCode() {
+            const code = document.getElementById('code-output');
+            code.select();
+            document.execCommand('copy');
+            alert("Code copied to clipboard!");
+        }
+    </script>
 </body>
 </html>

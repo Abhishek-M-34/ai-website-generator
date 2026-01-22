@@ -9,33 +9,37 @@ app = Flask(__name__)
 def index():
     return render_template('index.html')
 
-# 2. The Generation Logic
+# ... imports remain the same ...
+
 @app.route('/generate', methods=['POST'])
 def generate():
-    user_prompt = request.form.get('prompt')
+    # 1. Get data from the JavaScript fetch request
+    data = request.get_json()
+    user_prompt = data.get('prompt')
     
     if not user_prompt:
-        return "Please enter a prompt!", 400
+        return jsonify({"error": "Please enter a prompt!"}), 400
 
-    # Call the AI Engine
     try:
         print(f"Generating site for: {user_prompt}")
         ai_response_json = generate_site_structure(user_prompt)
-        
-        # Parse the JSON string into a Python Dictionary
         site_data = json.loads(ai_response_json)
         
-        # Render the 'preview.html' with the dynamic data
-        return render_template(
+        # 2. Render the HTML to a string (don't return it yet)
+        html_content = render_template(
             'preview.html', 
             theme=site_data.get('theme', 'light'),
             components=site_data.get('components', [])
         )
+        
+        # 3. Send back JSON containing the generated HTML
+        return jsonify({
+            "html": html_content,
+            "theme": site_data.get('theme', 'light')
+        })
 
-    except json.JSONDecodeError:
-        return "Error: The AI returned invalid JSON. Please try again."
     except Exception as e:
-        return f"An error occurred: {str(e)}"
+        return jsonify({"error": str(e)}), 500
 
 # Run the app
 if __name__ == '__main__':
